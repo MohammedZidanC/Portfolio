@@ -1,33 +1,13 @@
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
-import SectionNumber from '@/components/shared/SectionNumber';
+import SectionTitle from '@/components/shared/SectionTitle';
 import { badges } from '@/lib/data';
 
 export default function Badges() {
   return (
-    <section
-      id="badges"
-      className="relative"
-      style={{ minHeight: '70vh' }}
-      aria-label="Verified badges"
-    >
-      <div className="section-wrapper relative">
-        <SectionNumber number="06" />
-
-        <div className="mb-12 relative z-10">
-          <p
-            className="text-xs tracking-widest uppercase mb-3"
-            style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-secondary)' }}
-          >
-            Verified learning
-          </p>
-          <h2
-            className="text-4xl md:text-5xl font-bold"
-            style={{ fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}
-          >
-            Badges
-          </h2>
-        </div>
+    <section id="badges" className="chapter" aria-label="Verified badges">
+      <div className="section-wrapper">
+        <SectionTitle number="06" label="Verified learning">Badges</SectionTitle>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 relative z-10">
           {badges.map((badge, index) => (

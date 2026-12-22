@@ -80,6 +80,28 @@ export const categoryColors: Record<string, string> = {
 
 export const projects = [
   {
+    title: "4-bit ALU",
+    year: "2026",
+    description: "Combinational Verilog RTL implementing six arithmetic and bitwise operations with carry/borrow output. Historical ModelSim simulation and Xilinx ISE synthesis are documented; a 2,048-vector self-checking testbench is implemented, with execution pending.",
+    tech: ["Verilog HDL", "Dataflow RTL", "ModelSim", "Xilinx ISE", "Verification"],
+    image: "/Projects/alu/architecture.svg",
+    source: "https://github.com/MohammedZidanC/4-bit-alu-verilog",
+    live: null,
+    featured: true,
+    evidence: { report: "/Projects/alu/report.pdf", waveform: "/Projects/alu/waveform.png", schematic: "/Projects/alu/rtl-schematic.png" },
+  },
+  {
+    title: "Traffic Signal Controller",
+    year: "2026",
+    description: "A two-road, four-state Moore FSM with clock-driven green/yellow timing and asynchronous reset. Historical ModelSim and Xilinx ISE evidence documents the design; a new 250-check self-checking testbench is implemented, with execution pending.",
+    tech: ["Verilog HDL", "FSM", "Sequential RTL", "ModelSim", "Xilinx ISE"],
+    image: "/Projects/traffic/architecture.svg",
+    source: "https://github.com/MohammedZidanC/traffic-signal-controller-verilog",
+    live: null,
+    featured: true,
+    evidence: { report: "/Projects/traffic/report.pdf", waveform: "/Projects/traffic/waveform.png", schematic: "/Projects/traffic/rtl-schematic.png" },
+  },
+  {
     title: "NYX-AI Chatbot",
     year: "2025",
     description: "A lightweight AI chatbot using Python and the Gemma 2B IT model, hosted on Hugging Face. Explores NLP fundamentals and local language model inference.",

@@ -4,34 +4,30 @@ import SiteLogo from './SiteLogo';
 
 interface Props {
   sections: { id: string; label: string }[];
+  introHidden?: boolean;
 }
 
-export default function Navigation({ sections }: Props) {
+export default function Navigation({ sections, introHidden = false }: Props) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  const [activeSection, setActiveSection] = useState('hero');
   const mobileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
+    const targets = sections.map(({id}) => document.getElementById(id)).reverse();
+    const onScroll = () => {
+      setScrolled(window.scrollY > 50);
+      // Track one reading line even when adjacent sections are both visible.
+      const current = targets.find(el => el && el.getBoundingClientRect().top <= innerHeight * .38);
+      setActiveSection(current?.id ?? 'hero');
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(e => {
-          if (e.isIntersecting) setActiveSection(e.target.id);
-        });
-      },
-      { threshold: 0.3 }
-    );
-    sections.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (el) observer.observe(el);
-    });
+    window.addEventListener('resize', onScroll);
 
     return () => {
       window.removeEventListener('scroll', onScroll);
-      observer.disconnect();
+      window.removeEventListener('resize', onScroll);
     };
   }, [sections]);
 
@@ -53,22 +49,31 @@ export default function Navigation({ sections }: Props) {
         <div className={`nav-shell ${scrolled ? 'is-scrolled' : ''}`}>
           <div className="relative z-10 mx-auto px-5 md:px-7 h-full flex items-center justify-between">
           {/* Logo */}
-          <SiteLogo scrolled={scrolled} onClick={() => scrollTo('hero')} />
+          <SiteLogo scrolled={scrolled} introHidden={introHidden} onClick={() => scrollTo('hero')} />
 
           {/* Desktop links */}
-          <nav className="hidden md:flex items-center gap-8" aria-label="Main">
+          <nav className="hidden md:flex items-center gap-3 lg:gap-6 xl:gap-8" aria-label="Main">
             {sections.map(s => (
               <button
                 key={s.id}
                 onClick={() => scrollTo(s.id)}
                 className={`nav-link-underline font-mono text-xs tracking-widest uppercase transition-all duration-200 ${
-                  activeSection === s.id ? 'active text-white' : 'text-[var(--text-muted)] hover:text-white'
+                  activeSection === s.id ? 'active text-white' : 'text-[#b5b2ab] hover:text-white'
                 }`}
                 style={{ fontFamily: 'var(--font-mono)' }}
               >
                 {s.label}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('mz:open-palette'))}
+              className="palette-trigger"
+              aria-label="Open quick navigation (Ctrl+K)"
+              title="Quick jump (Ctrl+K)"
+            >
+              <span>⌘</span>K
+            </button>
           </nav>
 
           {/* Hamburger */}

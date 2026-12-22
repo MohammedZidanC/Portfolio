@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './portfolio.css';
+import './motion.css';
 
 export const metadata: Metadata = {
   title: 'Mohammed Zidan C — Aspiring Chip Designer',

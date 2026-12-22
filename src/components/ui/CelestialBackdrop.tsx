@@ -85,9 +85,16 @@ function createShootingStars(width: number, height: number): ShootingStar[] {
   });
 }
 
-export default function CelestialBackdrop() {
+export default function CelestialBackdrop({ introRunning = false }: { introRunning?: boolean }) {
   const moonRef = useRef<HTMLDivElement>(null);
+  const introRunningRef = useRef(introRunning);
+  const resumeMoon = useRef<() => void>(() => {});
   const [shootingStars, setShootingStars] = useState<ShootingStar[]>([]);
+
+  useEffect(() => {
+    introRunningRef.current = introRunning;
+    if (!introRunning) resumeMoon.current();
+  }, [introRunning]);
 
   useLayoutEffect(() => {
     const updatePaths = () => setShootingStars(createShootingStars(window.innerWidth, window.innerHeight));
@@ -113,14 +120,21 @@ export default function CelestialBackdrop() {
     const minFrameInterval = window.matchMedia('(max-width: 700px)').matches ? 1000 / 30 : 1000 / 60;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'low-power',
-      depth: true,
-      stencil: false,
-      preserveDrawingBuffer: false,
-    });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: 'low-power',
+        depth: true,
+        stencil: false,
+        preserveDrawingBuffer: false,
+      });
+    } catch {
+      // The splash has a non-WebGL path; the backdrop must not crash it.
+      host.classList.add('moon-static');
+      return () => host.classList.remove('moon-static');
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -197,13 +211,14 @@ export default function CelestialBackdrop() {
       }
       scrollBoost *= Math.exp(-frameDelta * 2.3);
       if (scrollBoost < 0.008) scrollBoost = 0;
-      if (!reducedMotion.matches) frame = window.requestAnimationFrame(animate);
+      if (!reducedMotion.matches && !introRunningRef.current) frame = window.requestAnimationFrame(animate);
     };
     const queueMotionFrame = () => {
-      if (!frame && !disposed && document.visibilityState === 'visible') {
+      if (!frame && !disposed && !introRunningRef.current && !reducedMotion.matches && document.visibilityState === 'visible') {
         frame = window.requestAnimationFrame(animate);
       }
     };
+    resumeMoon.current = queueMotionFrame;
 
     function onScroll() {
       const scrollY = window.scrollY;
@@ -251,6 +266,7 @@ export default function CelestialBackdrop() {
 
     return () => {
       disposed = true;
+      resumeMoon.current = () => {};
       if (frame) window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       document.removeEventListener('visibilitychange', onVisibilityChange);

@@ -1,6 +1,7 @@
 'use client';
 import Image from 'next/image';
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+import EvidenceDialog, { type EvidenceTab } from './EvidenceDialog';
 
 interface Project {
   title: string;
@@ -11,120 +12,71 @@ interface Project {
   source?: string | null;
   live?: string | null;
   featured: boolean;
+  evidence?: { report: string; waveform: string; schematic: string };
 }
 
 interface Props {
   project: Project;
   index: number;
+  hidden: boolean;
 }
 
-export default function ProjectCard({ project, index }: Props) {
+export default function ProjectCard({ project, index, hidden }: Props) {
+  const [labOpen, setLabOpen] = useState(false);
+  const [labTab, setLabTab] = useState<EvidenceTab>('waveform');
+
+  const openLab = (tab: EvidenceTab) => {
+    setLabTab(tab);
+    setLabOpen(true);
+  };
+
   return (
-    <div className="project-card" data-scroll-reveal style={{ '--reveal-delay': `${(index % 2) * 75}ms` } as CSSProperties} aria-label={`Project: ${project.title}`}>
-      {/* Year badge */}
-      <div
-        className="absolute top-4 right-4 z-10 text-xs tracking-widest px-2 py-1 rounded border"
-        style={{
-          fontFamily: 'var(--font-mono)',
-          color: 'var(--accent-secondary)',
-          borderColor: 'rgba(216,209,195,0.24)',
-          background: 'rgba(216,209,195,0.045)',
-        }}
-        aria-label={`Year: ${project.year}`}
-      >
-        {project.year}
-      </div>
-
-      {/* Image — local from /Projects/ */}
-      <div className="img-wrap">
-        <Image
-          src={project.image}
-          alt={`${project.title} screenshot`}
-          width={800}
-          height={280}
-          className="w-full"
-          style={{ height: 280, objectFit: 'cover' }}
-          loading="lazy"
-        />
-        <div
-          className="absolute bottom-0 left-0 right-0 h-20"
-          style={{ background: 'linear-gradient(to top, var(--bg-secondary), transparent)' }}
-          aria-hidden="true"
-        />
-      </div>
-
-      {/* Content */}
-      <div className="p-6">
-        <h3
-          className="text-xl font-bold mb-2"
-          style={{ fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}
-        >
-          {project.title}
-        </h3>
-        <p className="text-sm mb-4 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          {project.description}
-        </p>
-
-        {/* Tech tags */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {project.tech.map(t => (
-            <span
-              key={t}
-              className="text-xs px-2 py-1 rounded border"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.62rem',
-                letterSpacing: '0.08em',
-                color: 'var(--text-muted)',
-                borderColor: 'var(--border)',
-                background: 'var(--bg-tertiary)',
-              }}
+    <>
+      <article hidden={hidden} className="project-card" data-scroll-reveal
+        style={{ '--reveal-delay': `${(index % 2) * 65}ms` } as CSSProperties}>
+        <div className={project.evidence ? 'work-image diagram' : 'work-image'}>
+          <Image src={project.image} alt={project.title + (project.evidence ? ' architecture diagram' : ' screenshot')}
+            width={900} height={460} sizes="(max-width: 740px) 90vw, (max-width: 1024px) 45vw, 580px" />
+          {project.evidence && (
+            <button
+              type="button"
+              className="lab-overlay-btn"
+              onClick={() => openLab('waveform')}
+              aria-label={`Inspect ${project.title} hardware lab evidence`}
             >
-              {t}
-            </span>
-          ))}
-        </div>
-
-        {/* CTA buttons */}
-        <div className="flex flex-wrap gap-3">
-          {project.source && (
-            <a
-              href={project.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="project-source-btn inline-flex items-center gap-2 text-xs tracking-widest uppercase px-4 py-2 rounded border"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.65rem',
-                color: 'var(--accent-primary)',
-                borderColor: 'rgba(198,167,121,0.35)',
-                background: 'rgba(198,167,121,0.055)',
-              }}
-              aria-label={`View ${project.title} source code on GitHub`}
-            >
-              Source Code ↗
-            </a>
-          )}
-          {project.live && (
-            <a
-              href={project.live}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="project-source-btn inline-flex items-center gap-2 text-xs tracking-widest uppercase px-4 py-2 rounded border"
-              style={{
-                fontFamily: 'var(--font-mono)',
-                fontSize: '0.65rem',
-                color: 'var(--accent-secondary)',
-                borderColor: 'rgba(216,209,195,0.28)',
-                background: 'rgba(216,209,195,0.045)',
-              }}
-              aria-label={`View ${project.title} live demo`}
-            >
-              Live Demo ↗
-            </a>
+              Inspect lab ↗
+            </button>
           )}
         </div>
-      </div>
-    </div>
+        <div className="work-body">
+          <div className="work-title"><h3>{project.title}</h3><span>{project.year}</span></div>
+          <p>{project.description}</p>
+          <div className="topics">{project.tech.map(tag => <span key={tag}>{tag}</span>)}</div>
+          <div className="work-links">
+            {project.source && <a href={project.source} target="_blank" rel="noopener noreferrer">Source code ↗</a>}
+            {project.live && <a href={project.live} target="_blank" rel="noopener noreferrer">Live demo ↗</a>}
+            {project.evidence && (['report', 'waveform', 'schematic'] as const).map(label => (
+              <button
+                key={label}
+                type="button"
+                className="work-link-btn"
+                onClick={() => openLab(label)}
+              >
+                {label === 'schematic' ? 'RTL schematic' : label === 'report' ? 'Report' : 'Waveform'} ↗
+              </button>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      {project.evidence && (
+        <EvidenceDialog
+          project={{ ...project, evidence: project.evidence }}
+          open={labOpen}
+          initialTab={labTab}
+          onClose={() => setLabOpen(false)}
+        />
+      )}
+    </>
   );
 }

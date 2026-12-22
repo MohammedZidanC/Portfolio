@@ -1,0 +1,91 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.burst {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.ringOuter,
+.ringInner,
+.core {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.ringOuter {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid rgba(242, 206, 146, 0.9);
+  box-shadow: 0 0 18px rgba(223, 185, 131, 0.45), inset 0 0 8px rgba(255, 236, 198, 0.2);
+  animation: burst-outer 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ringInner {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(206, 224, 248, 0.75);
+  animation: burst-inner 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.04s forwards;
+}
+
+.core {
+  width: 5px;
+  height: 5px;
+  background: #fff4da;
+  box-shadow: 0 0 14px 4px rgba(235, 190, 120, 0.75);
+  animation: burst-core 0.45s ease-out forwards;
+}
+
+.spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+
+.spark::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 11px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 240, 206, 0), #ffdfa5, #fff6e4);
+  box-shadow: 0 0 8px rgba(235, 188, 118, 0.8);
+  animation: burst-spark 0.66s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes burst-outer {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(4.2); }
+}
+
+@keyframes burst-inner {
+  0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.28); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.1); }
+}
+
+@keyframes burst-core {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.1); }
+}
+
+@keyframes burst-spark {
+  0% { opacity: 1; transform: translateX(4px) scaleX(0.45); }
+  100% { opacity: 0; transform: translateX(44px) scaleX(1.25); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer { display: none; }
+}

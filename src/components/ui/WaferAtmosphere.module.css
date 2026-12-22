@@ -1,0 +1,80 @@
+.atmosphere {
+  --opt-x: 50%;
+  --opt-y: 38%;
+  --opt-nx: 0;
+  --opt-scroll: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Cursor-coupled overhead optical softbox keylight & cool opposite rim */
+.keylight {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(560px circle at var(--opt-x) var(--opt-y), rgba(235, 192, 128, 0.13), rgba(223, 185, 131, 0.038) 40%, transparent 70%),
+    radial-gradient(480px circle at calc(100% - var(--opt-x)) calc(100% - var(--opt-y)), rgba(150, 188, 238, 0.08), transparent 72%);
+  mix-blend-mode: screen;
+}
+
+/* Luminous scroll-swept diagonal studio light shafts */
+.shaftWarm,
+.shaftCool {
+  position: absolute;
+  top: -32%;
+  bottom: -32%;
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+
+.shaftWarm {
+  left: 6%;
+  width: 32vw;
+  min-width: 260px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(223, 185, 131, 0.04) 36%,
+    rgba(255, 226, 174, 0.105) 50%,
+    rgba(223, 185, 131, 0.036) 64%,
+    transparent 100%
+  );
+  transform: translate3d(calc((var(--opt-scroll) - 0.35) * 62vw + var(--opt-nx) * 40px), 0, 0) rotate(-18deg);
+}
+
+.shaftCool {
+  right: 4%;
+  width: 24vw;
+  min-width: 220px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(166, 196, 236, 0.032) 40%,
+    rgba(202, 224, 252, 0.075) 50%,
+    rgba(166, 196, 236, 0.028) 60%,
+    transparent 100%
+  );
+  transform: translate3d(calc((0.5 - var(--opt-scroll)) * 52vw - var(--opt-nx) * 32px), 0, 0) rotate(-18deg);
+}
+
+/* Subtle optical lens vignette */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 90% 84% at 50% 50%,
+    transparent 58%,
+    rgba(2, 3, 5, 0.34) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shaftWarm,
+  .shaftCool,
+  .keylight {
+    display: none;
+  }
+}

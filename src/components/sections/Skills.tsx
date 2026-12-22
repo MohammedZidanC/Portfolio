@@ -1,16 +1,17 @@
 'use client';
-import { useEffect, useMemo, useRef } from 'react';
-import SectionNumber from '@/components/shared/SectionNumber';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import SectionTitle from '@/components/shared/SectionTitle';
 import { skills } from '@/lib/data';
 
 const categories = ['Hardware & HDL', 'Programming', 'Tools & Platforms', 'Web & UI', 'Concepts'];
-const colors = ['#e1b65f', '#72c7df', '#78c59a', '#e7ddc5', '#cc91ba'];
+const colors = ['#efbf7e', '#eff2f6', '#d29a74', '#e6d6b7', '#afaeb3'];
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 type Rotation = { x: number; y: number; z: number };
 type DragState = { x: number; y: number; rotation: Rotation };
 
 export default function Skills() {
+  const [active,setActive] = useState(categories[0]);
   const stageRef = useRef<HTMLDivElement>(null);
   const labelRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const rotation = useRef<Rotation>({ x: -0.12, y: 0.2, z: 0 });
@@ -84,7 +85,7 @@ export default function Skills() {
           const a = layout[i];
           for (let j = i + 1; j < layout.length; j += 1) {
             const b = layout[j];
-            if (Math.abs(a.depth - b.depth) > 0.52) continue;
+            if (a.depth < .33 || b.depth < .33) continue;
             const dx = a.x + a.targetX - b.x - b.targetX;
             const dy = a.y + a.targetY - b.y - b.targetY;
             const overlapX = (a.width + b.width) / 2 + 10 - Math.abs(dx);
@@ -107,22 +108,41 @@ export default function Skills() {
         point.targetY = clamp(point.targetY, -36, 36);
       });
 
-      items.forEach((item, index) => {
-        const node = labelRefs.current[index];
-        if (!node) return;
-        const point = layout[index];
-        const depth = point.depth;
+      layout.forEach(point => {
         point.shiftX += (point.targetX - point.shiftX) * 0.12;
         point.shiftY += (point.targetY - point.shiftY) * 0.12;
+      });
+
+      // Project front to back so a distant word never shows through a nearer one.
+      const occupied: typeof layout = [];
+      const order = items.map((_, i) => i).sort((a,b) => layout[b].depth - layout[a].depth);
+      for (const index of order) {
+        const node = labelRefs.current[index];
+        if (!node) continue;
+        const point = layout[index];
+        const depth = point.depth;
+        const covered = occupied.some(other =>
+          Math.abs(other.x + other.shiftX - point.x - point.shiftX) < (other.width + point.width)*.52 + 4 &&
+          Math.abs(other.y + other.shiftY - point.y - point.shiftY) < (other.height + point.height)*.52 + 3
+        );
+        if (covered) {
+          node.style.opacity = '0';
+          continue;
+        }
+        occupied.push(point);
 
         node.style.transform = `translate3d(${point.x + point.shiftX}px, ${point.y + point.shiftY}px, 0) translate(-50%, -50%) scale(${0.88 + depth * 0.14})`;
-        node.style.opacity = `${0.54 + depth * 0.46}`;
+        node.style.opacity = `${0.19 + depth ** 1.5 * 0.81}`;
         node.style.zIndex = `${Math.round(depth * 100)}`;
-      });
+      }
     };
 
     const resize = () => {
       stageSize.current = stage.getBoundingClientRect().width;
+      layout.forEach((point,i) => {
+        point.width = labelRefs.current[i]?.offsetWidth ?? 0;
+        point.height = labelRefs.current[i]?.offsetHeight ?? 0;
+      });
       paintLabels();
     };
 
@@ -236,15 +256,23 @@ export default function Skills() {
   };
 
   return (
-    <section id="skills" className="relative circuit-bg" aria-label="Skills and technologies">
-      <div className="section-wrapper relative">
-        <SectionNumber number="02" />
-        <div className="mb-12 relative z-10">
-          <p className="text-xs tracking-widest uppercase mb-3" style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-secondary)' }}>What I Work With</p>
-          <h2 className="text-4xl md:text-5xl font-bold" style={{ fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}>Skills &amp; Technologies</h2>
-          <p className="mt-4 text-sm" style={{ color: 'var(--text-muted)' }}>Move anywhere on screen or drag the field to explore the engineering toolkit.</p>
+    <section id="skills" className="chapter" aria-label="Skills and technologies">
+      <div className="section-wrapper toolkit">
+        <div>
+          <SectionTitle number="02" label="Toolkit">Skills &amp; technologies</SectionTitle>
+          <div className="skill-groups">
+            {categories.map((category,i) => (
+              <div key={category}>
+                <button type="button" aria-expanded={active === category} aria-controls={'skills-'+i}
+                  onClick={() => setActive(active === category ? '' : category)}>
+                  <i style={{background: colors[i]}} />{category}
+                  <span aria-hidden="true">{active === category ? '−' : '+'}</span>
+                </button>
+                <p hidden={active !== category} id={'skills-'+i}>{skills[category].join('  ·  ')}</p>
+              </div>
+            ))}
+          </div>
         </div>
-
         <div
           ref={stageRef}
           className="skill-orbit-stage"
@@ -262,18 +290,14 @@ export default function Skills() {
               <span
                 key={item.label}
                 ref={node => { labelRefs.current[index] = node; }}
-                className="skill-orbit-label"
+                className="skill-orbit-label" data-active={active === item.category}
         style={{ left: '50%', top: '50%', opacity: 0, color: item.color }}
               >
                 {item.label}
               </span>
             ))}
           </div>
-          <span className="skill-orbit-hint" aria-hidden="true">↔ DRAG / MOVE POINTER</span>
-        </div>
-
-        <div className="skill-key" aria-label="Skill categories">
-          {categories.map((category, i) => <span key={category}><i style={{ background: colors[i] }} />{category}</span>)}
+          <span className="skill-orbit-hint" aria-hidden="true">↔ &nbsp; Drag to rotate</span>
         </div>
       </div>
     </section>

@@ -18,9 +18,10 @@ interface Cert {
 interface Props {
   cert: Cert;
   index: number;
+  hidden: boolean;
 }
 
-export default function CertCard({ cert, index }: Props) {
+export default function CertCard({ cert, index, hidden }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const isAward = cert.type === 'award';
   const previewBase = cert.pdf
@@ -38,47 +39,19 @@ export default function CertCard({ cert, index }: Props) {
 
   return (
     <>
-      <div data-scroll-reveal data-tone={index % 3} style={{ '--reveal-delay': `${(index % 3) * 65}ms` } as CSSProperties} className={`cert-card ${isAward ? 'award' : ''}`} aria-label={`Certification: ${cert.title}`}>
-        {isAward && (
-          <div
-            className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded mb-3"
-            style={{ background: 'rgba(198,167,121,0.12)', color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.15em', border: '1px solid rgba(198,167,121,0.28)' }}
-          >
-            ★ 1st Prize
-          </div>
-        )}
-
-        <p className="text-xs tracking-widest uppercase mb-1" style={{ fontFamily: 'var(--font-mono)', color: isAward ? 'var(--accent-primary)' : 'var(--accent-secondary)' }}>
-          {cert.issuer}
-        </p>
-        <h3 className="font-bold mb-2 leading-snug" style={{ fontFamily: 'var(--font-heading)', fontSize: '0.95rem', color: 'var(--text-primary)' }}>
-          {cert.title}
-        </h3>
-        <p className="text-xs mb-3" style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}>
-          {cert.date}
-        </p>
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {cert.tags.map(tag => (
-            <span key={tag} className="text-xs px-2 py-0.5 rounded-full border" style={{ fontFamily: 'var(--font-mono)', fontSize: '0.6rem', letterSpacing: '0.08em', color: isAward ? 'var(--accent-primary)' : 'var(--text-muted)', borderColor: isAward ? 'rgba(198,167,121,0.28)' : 'var(--border)' }}>
-              {tag}
-            </span>
-          ))}
+      <article hidden={hidden} className="record" data-scroll-reveal
+        style={{ '--reveal-delay': `${(index % 3) * 45}ms` } as CSSProperties}>
+        <div>
+          <p>{cert.issuer}</p>
+          <h3>{cert.title}</h3>
         </div>
-        <button
-          type="button"
-          className="certificate-open-button inline-flex items-center gap-1.5 text-xs tracking-wider uppercase transition-opacity duration-200 hover:opacity-70"
-          style={{ fontFamily: 'var(--font-mono)', fontSize: '0.62rem', color: 'var(--accent-primary)' }}
-          onClick={openCertificate}
-          aria-haspopup="dialog"
-          aria-label={`Open ${cert.title} certificate from ${cert.issuer}`}
-        >
-          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M4 2h6l4 4v8H4V2z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" />
-            <path d="M10 2v4h4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-          </svg>
-          {cert.pdf ? 'View Certificate' : 'View Credential'} ↗
+        <div className="topics">{cert.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+        <span className="issue-date">{cert.date}</span>
+        <button type="button" onClick={openCertificate} aria-haspopup="dialog"
+          aria-label={`Open ${cert.title} certificate from ${cert.issuer}`}>
+          {isAward ? 'View award' : 'View certificate'} <span aria-hidden="true">↗</span>
         </button>
-      </div>
+      </article>
 
       <dialog
         ref={dialogRef}
@@ -121,7 +94,14 @@ export default function CertCard({ cert, index }: Props) {
             <span className="certificate-dialog-label">RECORD DETAILS</span>
             <p>{cert.detail ?? 'Certificate of completion.'}</p>
             <div className="certificate-dialog-tags">{cert.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-            {cert.verify && <a href={cert.verify} target="_blank" rel="noopener noreferrer">Verify with issuer ↗</a>}
+            <div className="certificate-dialog-actions">
+              {cert.pdf && (
+                <a href={cert.pdf} target="_blank" rel="noopener noreferrer" className="certificate-pdf-link">
+                  Open original PDF ↗
+                </a>
+              )}
+              {cert.verify && <a href={cert.verify} target="_blank" rel="noopener noreferrer">Verify with issuer ↗</a>}
+            </div>
           </div>
         </div>
       </dialog>

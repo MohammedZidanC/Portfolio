@@ -1,0 +1,169 @@
+.rail {
+  position: fixed;
+  right: max(14px, 1.35vw);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.rail[data-hidden='true'] {
+  opacity: 0;
+  transform: translateY(-50%) translateX(10px);
+}
+
+.readout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-right: 1px;
+  line-height: 1;
+}
+
+.coord {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: #e6c695;
+}
+
+.pct {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: rgba(190, 185, 174, 0.56);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 6px 0;
+  pointer-events: auto;
+}
+
+.spine {
+  position: absolute;
+  right: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.needle {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: top;
+  background: linear-gradient(180deg, #b8915c 0%, #f5d8a8 85%, #fff6e3 100%);
+  box-shadow: 0 0 8px rgba(235, 185, 110, 0.55);
+}
+
+.ticks {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tickButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 3px 0 3px 10px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  color: rgba(215, 210, 200, 0.55);
+}
+
+.mark {
+  display: block;
+  width: 9px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tickButton[data-active='true'] .mark {
+  width: 20px;
+  height: 1.5px;
+  background: #f0cf99;
+  box-shadow: 0 0 10px rgba(236, 188, 116, 0.72);
+}
+
+.tickButton:hover .mark,
+.tickButton:focus-visible .mark {
+  width: 16px;
+  background: #f5d8a8;
+}
+
+.label {
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(223, 185, 131, 0.24);
+  background: rgba(11, 12, 15, 0.9);
+  backdrop-filter: blur(10px);
+  color: #efeae1;
+  opacity: 0;
+  transform: translateX(6px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.label em {
+  font-style: normal;
+  color: #dfb983;
+  margin-right: 4px;
+}
+
+.tickButton:hover .label,
+.tickButton:focus-visible .label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.tickButton:focus-visible {
+  outline: 1.5px solid #dfb983;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+@media (max-width: 1180px) {
+  .rail {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .mark,
+  .label {
+    transition: none;
+  }
+}

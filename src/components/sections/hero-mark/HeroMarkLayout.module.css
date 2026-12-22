@@ -1,9 +1,9 @@
 .lockup {
-  --initial-size: clamp(77px, 5.6vw, 96px);
+  --initial-size: clamp(56px, 5.4vw, 82px);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(1rem, 3vw, 2.8rem);
+  gap: clamp(.75rem, 2vw, 1.5rem);
   width: max-content;
   max-width: 100%;
   margin: 0 auto 1.5rem;
@@ -16,7 +16,7 @@
 
 .namePair {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   min-width: 0;
   white-space: nowrap;
 }
@@ -41,12 +41,13 @@
   position: relative;
   z-index: 1;
   display: inline-block;
-  margin-left: -.14em;
-  padding-left: .02em;
+  margin-left: -.05em;
+  padding-left: 0;
+  padding-top: .10em;
   color: var(--text-primary);
-  font-family: 'General Sans', var(--font-heading);
-  font-size: clamp(1.8rem, 2.8vw, 2.7rem);
-  font-weight: 500;
+  font-family: var(--font-heading);
+  font-size: clamp(2.2rem, 4.3vw, 4rem);
+  font-weight: 600;
   letter-spacing: -.045em;
   line-height: 1;
   clip-path: inset(0 100% 0 0);
@@ -63,7 +64,7 @@
 
 @media (max-width: 700px) {
   .lockup {
-    --initial-size: clamp(77px, 24.8vw, 96px);
+    --initial-size: clamp(48px, 15vw, 66px);
     flex-direction: column;
     align-items: flex-start;
     gap: .15rem;
@@ -75,6 +76,6 @@
   }
 
   .continuation {
-    font-size: clamp(2rem, 8.6vw, 2.55rem);
+    font-size: clamp(2.2rem, 9vw, 3.05rem);
   }
 }

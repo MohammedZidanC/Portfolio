@@ -40,6 +40,12 @@
   filter: drop-shadow(0 1px 1px rgba(0,0,0,.65));
 }
 
+.button[data-intro-hidden='true'] .mark,
+.button[data-intro-hidden='true'] .glint {
+  opacity: 0;
+  animation: none;
+}
+
 .frame {
   stroke: rgba(216,209,195,.34);
   stroke-width: .8;

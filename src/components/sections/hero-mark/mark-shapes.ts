@@ -11,8 +11,8 @@ export interface MarkShapeConfig {
   position: { x: number; y: number };
 }
 
-const M_SHAPE = 'M12 88V12H31L50 40L69 12H88V88H69V45L50 72L31 45V88Z';
-const Z_SHAPE = 'M12 12H88V29L39 69H88V88H12V71L61 31H12Z';
+const M_SHAPE = 'M10 85V15H24L50 54L76 15H90V85H76V38L50 76L24 38V85Z';
+const Z_SHAPE = 'M15 15H85V29L34 71H85V85H15V71L66 29H15Z';
 
 /**
  * Per-instance control panel for the four logo letters.
@@ -24,27 +24,27 @@ export const markShapes: Record<MarkInstance, MarkShapeConfig> = {
     path: M_SHAPE,
     scale: 0.98,
     boldness: 0.6,
-    position: { x: 0.5, y: 0.574 },
+    position: { x: 0.5, y: 0.5 },
   },
   splashZ: {
     letter: 'Z',
     path: Z_SHAPE,
     scale: 0.98,
     boldness: 0.6,
-    position: { x: 0.5, y: 0.574 },
+    position: { x: 0.5, y: 0.5 },
   },
   heroM: {
     letter: 'M',
     path: M_SHAPE,
     scale: 0.98,
     boldness: 0.6,
-    position: { x: 0.5, y: 0.574 },
+    position: { x: 0.5, y: 0.5 },
   },
   heroZ: {
     letter: 'Z',
     path: Z_SHAPE,
     scale: 0.98,
     boldness: 0.6,
-    position: { x: 0.5, y: 0.574 },
+    position: { x: 0.5, y: 0.5 },
   },
 };

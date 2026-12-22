@@ -1,40 +1,27 @@
 'use client';
-import SectionNumber from '@/components/shared/SectionNumber';
-import CertCard from '@/components/shared/CertCard';
+import { useState } from 'react';
+import SectionTitle from '../shared/SectionTitle';
+import CertCard from '../shared/CertCard';
 import { certifications } from '@/lib/data';
 
 export default function Certifications() {
+  const [filter, setFilter] = useState('All');
   return (
-    <section
-      id="certifications"
-      className="relative"
-      style={{ minHeight: '80vh' }}
-      aria-label="Certifications and achievements"
-    >
-      <div className="section-wrapper relative">
-        <SectionNumber number="05" />
-
-        {/* Header */}
-        <div className="mb-16 relative z-10">
-          <p
-            className="text-xs tracking-widest uppercase mb-3"
-            style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-secondary)' }}
-          >
-            Credentials
-          </p>
-          <h2
-            className="text-4xl md:text-5xl font-bold"
-            style={{ fontFamily: 'var(--font-heading)', color: 'var(--text-primary)' }}
-          >
-            Certifications &amp; Achievements
-          </h2>
+    <section id="certifications" className="chapter" aria-label="Certifications and achievements">
+      <div className="section-wrapper">
+        <div className="chapter-toolbar">
+          <SectionTitle number="05" label="Credentials">Certifications &amp; achievements</SectionTitle>
+          <div className="chapter-filters" role="group" aria-label="Filter credentials">
+            {['All','Technical','Professional','Other'].map(label => (
+              <button key={label} onClick={() => setFilter(label)} aria-pressed={label === filter}>{label}</button>
+            ))}
+          </div>
         </div>
-
-        {/* Grid — 3 columns desktop */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 relative z-10">
-          {certifications.map((cert, i) => (
-            <CertCard key={cert.title} cert={cert} index={i} />
-          ))}
+        <div className="records">
+          {certifications.map((cert, index) => {
+            const group = cert.type === 'technical' ? 'Technical' : cert.type === 'soft' ? 'Professional' : 'Other';
+            return <CertCard key={cert.title} cert={cert} index={index} hidden={filter !== 'All' && filter !== group}/>;
+          })}
         </div>
       </div>
     </section>

@@ -7,7 +7,7 @@ Personal portfolio for Mohammed Zidan C, a B.Tech Electronics and Communication 
 
 ## About this site
 
-This project preserves the visual design and motion language of the live portfolio while bringing its profile data up to date. It includes an animated hero, biography and stats, skills, education, seven public project/repository entries, seventeen documented credential and recognition entries, and contact links.
+This project preserves the visual design and motion language of the live portfolio while bringing its profile data up to date. It includes an animated hero, biography and stats, skills, education, nine project/repository entries, seventeen documented credential and recognition entries, four verified badges, and contact links.
 
 Credential cards open in an accessible in-page dialog with a rendered certificate preview. The original PDF and issuer verification links remain available from the dialog where provided. The community-service certificate is displayed as a preview; its full-resolution source scan remains outside the repository. A reported team award remains listed as it appears on the existing portfolio; its handwritten participant and date details need confirmation, so its scan is not published.
 
@@ -17,7 +17,7 @@ Credential cards open in an accessible in-page dialog with a rendered certificat
 - **About:** engineering focus, education context, languages, and portfolio stats.
 - **Skills:** hardware and HDL, programming, tools, web and UI, and engineering concepts.
 - **Education:** four-entry academic timeline.
-- **Projects:** seven entries linked to their public source repositories, with a live demo where available.
+- **Projects:** nine entries linked to their source repositories, with original engineering evidence and live demos where available.
 - **Credentials:** seventeen entries across technical, professional-development, membership, community work, and a reported team award.
 - **Contact:** email, GitHub, LinkedIn, Instagram, and Facebook.
 
@@ -25,6 +25,8 @@ Credential cards open in an accessible in-page dialog with a rendered certificat
 
 | Project | Year | Stack | Links |
 |---|---:|---|---|
+| 4-bit ALU | 2026 | Verilog HDL, ModelSim, Xilinx ISE | [Source](https://github.com/MohammedZidanC/4-bit-alu-verilog) |
+| Traffic Signal Controller | 2026 | Verilog HDL, Moore FSM, ModelSim, Xilinx ISE | [Source](https://github.com/MohammedZidanC/traffic-signal-controller-verilog) |
 | NYX-AI Chatbot | 2025 | Python, Gemma 2B, Hugging Face, NLP | [Source](https://github.com/MohammedZidanC/NYX) |
 | VANTAGE | 2025 | Python, Flask, SQLite, JavaScript | [Source](https://github.com/MohammedZidanC/VANTAGE) |
 | FileSnap | 2026 | Flutter, Dart, Riverpod | [Source](https://github.com/MohammedZidanC/FileSnap) |

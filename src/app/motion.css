@@ -1,0 +1,270 @@
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+#hero [data-chip] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.circuit-field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+  animation: circuit-in .85s ease-out both;
+}
+@keyframes circuit-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+@keyframes metal-shimmer {
+  0% { background-position: -140% 50%; }
+  100% { background-position: 240% 50%; }
+}
+
+@media (max-width: 740px) { .circuit-field { opacity: .78; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .circuit-field { display: none; } }
+
+/* Springy magnetic displacement on CTAs & buttons */
+[data-mag] {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition: translate 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, background-color 0.25s, box-shadow 0.25s !important;
+}
+
+/* Scroll-velocity reactive skew on ticker track */
+@media (prefers-reduced-motion: no-preference) {
+  [class*="EngineeringTicker_track"] {
+    transform-origin: center;
+  }
+  #hero h1 span {
+    background-image: linear-gradient(
+      115deg,
+      #cfcbc3 0%,
+      #ffffff 24%,
+      #f6d6a0 46%,
+      #ebe7df 66%,
+      #aaa69f 100%
+    );
+    background-size: 220% 100%;
+    animation: metal-shimmer 9s ease-in-out infinite alternate;
+  }
+  .chapter-heading h2 {
+    background-image: linear-gradient(
+      110deg,
+      #cfcbc3 0%,
+      #ffffff 24%,
+      #f2d5a4 46%,
+      #ebe7df 64%,
+      #b2aea7 100%
+    );
+    background-size: 220% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (any-pointer: fine) {
+  :is(.work-grid .project-card, .chapter .badge-card, .portrait) {
+    position: relative;
+    isolation: isolate;
+    transition: transform .42s var(--ease-out-expo), box-shadow .32s, border-color .32s;
+  }
+
+  /* Stronger, unmistakably alive 3D tilt + golden elevation */
+  .chapter :is(.project-card, .badge-card, .portrait)[data-lit] {
+    transform: perspective(1200px) rotateX(calc(-10deg * var(--lean-y))) rotateY(calc(10deg * var(--lean-x))) translateY(-4px);
+    border-color: rgba(235, 198, 140, 0.72);
+    box-shadow:
+      0 26px 70px rgba(0, 0, 0, 0.58),
+      0 0 36px rgba(223, 185, 131, 0.22),
+      inset 0 1px 0 rgba(255, 240, 210, 0.22);
+  }
+  .work-grid .project-card[data-scroll-reveal].visible[data-lit] {
+    transform: perspective(1400px) rotateX(calc(-7.5deg * var(--lean-y))) rotateY(calc(7.5deg * var(--lean-x))) translateZ(14px) translateY(-4px);
+    transition: transform .36s var(--ease-out-expo), box-shadow .32s, border-color .32s;
+  }
+
+  /* Rotating liquid-gold conic border beam on hover */
+  .work-grid .project-card[data-lit]::after,
+  .chapter .badge-card[data-lit]::after,
+  .portrait[data-lit]::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: -1px;
+    z-index: 5;
+    border-radius: inherit;
+    padding: 1.5px;
+    opacity: 1;
+    background:
+      conic-gradient(
+        from var(--beam-angle),
+        transparent 0deg,
+        transparent 210deg,
+        rgba(223, 185, 131, 0.42) 275deg,
+        rgba(255, 240, 206, 0.98) 320deg,
+        rgba(176, 206, 242, 0.72) 345deg,
+        transparent 360deg
+      );
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    animation: beam-spin 3.2s linear infinite;
+  }
+
+  /* Intense specular spotlight sheen inside hovered surfaces */
+  .chapter :is(.project-card,.badge-card)::after, .portrait::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    z-index: 3;
+    border-radius: inherit;
+    opacity: 0;
+    background: radial-gradient(420px circle at var(--light-x,50%) var(--light-y,50%), rgba(255,226,170,0.22), rgba(223,185,131,0.06) 44%, transparent 82%);
+    transition: opacity .28s;
+  }
+  .portrait[data-lit] {
+    background: linear-gradient(135deg, #ecc995, #383530 var(--light-x), #fff1d2, #5f4c34);
+  }
+
+  /* Animated left brass bar snapping open on Education & Cert rows */
+  .record::before,
+  .academic-path li::before {
+    border-left: 2px solid rgba(235, 198, 140, 0.85);
+    transform-origin: center;
+    transition: opacity 0.28s ease, transform 0.36s var(--ease-out-expo);
+  }
+  .record[data-lit]::before,
+  .academic-path li[data-lit]::before,
+  .skill-groups button[data-lit] {
+    background:
+      radial-gradient(ellipse 380px 180px at var(--light-x) var(--light-y), rgba(235,186,118,0.22), transparent),
+      linear-gradient(90deg, rgba(223,185,131,0.08), rgba(255,255,255,0.02));
+  }
+  .record[data-lit]::after,
+  .academic-path li[data-lit]::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    inset: -1px 0 auto;
+    height: 1.5px;
+    background: radial-gradient(190px 2px at var(--light-x) 50%, #fff0cc, rgba(223,185,131,0.4) 55%, transparent);
+    box-shadow: 0 0 12px rgba(235, 190, 120, 0.45);
+  }
+
+  .badge-artwork, .academic-path img, .outbound, .record button span, .social-links span,
+  .skill-groups i, .stats dd, #hero a svg, .email-line button svg {
+    transition: translate .42s var(--ease-out-expo), rotate .42s var(--ease-out-expo), scale .42s var(--ease-out-expo);
+  }
+  .badge-card[data-lit] .badge-artwork, .academic-path [data-lit] img, .stats [data-lit] dd {
+    translate: calc(15px * var(--lean-x)) calc(14px * var(--lean-y));
+    scale: 1.07;
+  }
+  .badge-card[data-lit] .badge-artwork { rotate: calc(10deg * var(--lean-x)); }
+  :is(#hero a,.email-line button)[data-lit] svg {
+    translate: calc(10px * var(--lean-x)) calc(9px * var(--lean-y));
+    scale: 1.15;
+  }
+  .record[data-lit] button span, .social-links a[data-lit] span, [data-lit] .outbound {
+    translate: 5px -5px;
+    rotate: 16deg;
+  }
+  .skill-groups button[data-lit] i { rotate: 135deg; scale: 1.65; box-shadow: 0 0 10px rgba(235, 198, 140, 0.75); }
+  .stats [data-lit] dd, .chapter-heading h2[data-lit], #hero h1[data-lit] span {
+    background-image: linear-gradient(108deg,#bab8b4 0%,#eeeae3 calc(var(--light-x) - 18%), #fff6df var(--light-x), #e4be86 calc(var(--light-x) + 10%),#ebe8e3 calc(var(--light-x) + 28%),#a3a3a4 100%);
+    animation: none;
+  }
+  .chapter-filters button[data-lit] {
+    background: radial-gradient(64px 20px at var(--light-x) bottom, rgba(235,186,112,0.28), transparent);
+  }
+}
+
+/* Follow each element's visible range with noticeable kinetic scroll choreography. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    #hero { view-timeline-name: --hero; }
+    #hero [data-chip] {
+      animation: chip-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+    #hero [data-copy] {
+      animation: title-exit linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 90%;
+    }
+    .chapter-heading { view-timeline-name: --heading; }
+    .chapter-heading p span::after {
+      transform-origin: left;
+      animation: draw-rule linear both;
+      animation-timeline: --heading;
+      animation-range: entry 0% entry 100%;
+    }
+    .chapter-heading h2 {
+      animation: machine-title linear both;
+      animation-timeline: --heading;
+      animation-range: entry 0% entry 95%;
+    }
+    .chapter-heading h2 em {
+      display: inline-block;
+      animation: register-dot linear both;
+      animation-timeline: --heading;
+      animation-range: entry 15% entry 100%;
+    }
+    .stats { view-timeline-name: --stats; }
+    .stats > div {
+      animation: count-rise linear both;
+      animation-timeline: --stats;
+      animation-range: entry 0% entry 95%;
+    }
+    .stats > div:nth-child(2) { animation-range-start: entry 12%; }
+    .stats > div:nth-child(3) { animation-range-start: entry 24%; }
+    .stats > div:nth-child(4) { animation-range-start: entry 36%; }
+    .portrait {
+      animation: float-plate linear both;
+      animation-timeline: view();
+    }
+    .skill-orbit-stage { view-timeline-name: --orbit; }
+    .skill-orbit-stage::before {
+      animation: turn-dial linear both;
+      animation-timeline: --orbit;
+    }
+    #education, #contact { view-timeline-name: --macro; }
+    #education::after, #contact::after {
+      animation: pan-macro linear both;
+      animation-timeline: --macro;
+    }
+    .work-image:not(.diagram) img {
+      animation: pan-preview linear both;
+      animation-timeline: view();
+    }
+    .academic-path li, .record { view-timeline-name: --row; }
+    .academic-year, .issue-date {
+      animation: align-date linear both;
+      animation-timeline: --row;
+      animation-range: entry 5% entry 100%;
+    }
+    .badge-artwork img {
+      animation: set-badge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+    .site-end svg { animation: turn-dial linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes chip-exit { to { translate: 0 18svh; rotate: 12deg; scale: .84; opacity: 0.72; } }
+@keyframes title-exit { to { translate: 0 -64px; opacity: 0.3; } }
+@keyframes draw-rule { from { scale: 0 1; } to { scale: 1; } }
+@keyframes machine-title { from { translate: -36px 20px; opacity: .2; } to { translate: 0; opacity: 1; } }
+@keyframes register-dot { from { translate: 30px -18px; rotate: 120deg; scale: 0.6; } to { translate: 0; rotate: 0deg; scale: 1; } }
+@keyframes count-rise { from { translate: 0 38px; opacity: .15; scale: 0.96; } to { translate: 0; opacity: 1; scale: 1; } }
+@keyframes float-plate { from { translate: 0 46px; } to { translate: 0 -46px; } }
+@keyframes turn-dial { from { rotate: -92deg; } to { rotate: 14deg; } }
+@keyframes pan-macro { from { transform: translateY(-10%) scale(1.12); } to { transform: translateY(12%) scale(1); } }
+@keyframes pan-preview { from { object-position: 50% 10%; } to { object-position: 50% 90%; } }
+@keyframes align-date { from { translate: -20px; opacity: 0.4; } to { translate: 0; opacity: 1; } }
+@keyframes set-badge { from { rotate: -14deg; scale: .78; } to { rotate: 0deg; scale: 1; } }
